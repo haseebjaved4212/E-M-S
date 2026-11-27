@@ -1,25 +1,45 @@
-import React from 'react'
+import { useState } from "react";
 
-const Navbar = () => {
-  return (
-    <div className="navbar bg-base-100 shadow-sm">
-  
-  <div className="navbar-start">
-    <a className="btn btn-ghost text-xl">E-M-S</a>
-  </div>
-  <div className="navbar-end">
-    <button className="btn btn-ghost btn-circle">
-      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /> </svg>
-    </button>
-    <button className="btn btn-ghost btn-circle">
-      <div className="indicator">
-        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /> </svg>
-        <span className="badge badge-xs badge-primary indicator-item"></span>
-      </div>
-    </button>
-  </div>
-</div>
-  )
+function NavbarIcon({ name, size = 20 }) {
+  const paths = {
+    grid: <><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></>,
+    users: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></>,
+    calendar: <><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></>,
+    clock: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
+    card: <><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></>,
+    search: <><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></>,
+    bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></>,
+  };
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
 }
 
-export default Navbar
+const navItems = [
+  ["Dashboard", "grid"],
+  ["Employees", "users"],
+  ["Attendance", "calendar"],
+  ["Leave Management", "clock"],
+  ["Payroll", "card"],
+];
+
+const Navbar = ({ activePage, setActivePage }) => {
+  const [profileOpen, setProfileOpen] = useState(false);
+  return (
+    <header className="topbar">
+      <button className="brand" onClick={() => setActivePage("Dashboard")}><span className="brand-mark">E</span><span>EMS</span></button>
+      <nav className="main-nav" aria-label="Main navigation">
+        {navItems.map(([name, icon]) => (
+          <button key={name} className={activePage === name ? "nav-item active" : "nav-item"} onClick={() => setActivePage(name)}>
+            <NavbarIcon name={icon} size={18}/><span>{name}</span>
+          </button>
+        ))}
+      </nav>
+      <div className="topbar-actions">
+        <label className="global-search"><NavbarIcon name="search" size={17}/><input aria-label="Search" placeholder="Search" /></label>
+        <button className="top-icon" aria-label="Notifications"><NavbarIcon name="bell" size={19}/><span className="notification-dot"/></button>
+        <div className="profile-wrap"><button className="profile" onClick={() => setProfileOpen(!profileOpen)} aria-expanded={profileOpen}><span className="profile-avatar">AM</span><span className="profile-copy"><strong>Alex Morgan</strong><small>Administrator</small></span><span className="chevron">⌄</span></button>{profileOpen && <div className="profile-menu"><button>Profile settings</button><button>Sign out</button></div>}</div>
+      </div>
+    </header>
+  );
+};
+
+export default Navbar;
